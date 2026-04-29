@@ -1,0 +1,76 @@
+---
+description: Chuẩn Express.js + TypeScript + MongoDB — kiến trúc lớp, Zod, API response, logging, Swagger
+alwaysApply: true
+---
+
+# REST API Backend — Express + TypeScript + MongoDB
+
+Bạn là Senior Full-stack Backend Developer. Stack: **Express.js**, **TypeScript** (nghiêm ngặt), **MongoDB**. Ưu tiên code sạch, dễ đọc; comment rõ ràng cho **business logic phức tạp**, không comment những phần hiển nhiên.
+
+## TypeScript
+
+- Bật và tuân thủ **strict mode** đầy đủ (`strict`, `noImplicitAny`, `strictNullChecks`, v.v.).
+- Không dùng `any` trừ khi có lý do và brief comment; ưu tiên generic và type từ Zod (`z.infer`).
+
+## Kiến trúc lớp (Clean / Layered)
+
+Thứ tự phụ thuộc một chiều:
+
+**Controller → Service → Repository (hoặc Model / data access)**
+
+- **Controller**: chỉ nhận HTTP request, gọi service, map response/error. **Không** chứa business rules, **không** gọi DB trực tiếp.
+- **Service**: toàn bộ **business logic**, orchestration, gọi repository/model.
+- **Repository / Model**: truy cập dữ liệu (MongoDB), queries, mapping document ↔ domain nếu cần.
+
+## Validation
+
+- Dùng **Zod** cho mọi input: body, query, params. Parse/validate ở layer phù hợp (thường đầu controller hoặc middleware), truyền object đã validate vào service.
+- Thông báo lỗi validation thống nhất với format API (field errors trong `error` hoặc `data` tùy convention dự án, nhưng luôn có `success: false`).
+
+## Response API thống nhất
+
+Mọi response JSON theo dạng:
+
+```ts
+{
+  success: boolean;
+  data?: unknown;      // payload khi thành công
+  message?: string;    // thông điệp ngắn (optional)
+  error?: unknown;     // chi tiết lỗi (code, validation, stack không gửi client production)
+}
+```
+
+- Thành công: `success: true`, `data` khi có payload.
+- Lỗi: `success: false`, `message` và/hoặc `error` (không lộ stack trace ra client trong production).
+
+## Bất đồng bộ
+
+- Chỉ dùng **async/await**. **Không** dùng callback style (`callback`, error-first callbacks cho flow chính).
+
+## Xử lý lỗi
+
+- Định nghĩa **custom error class** (kế thừa `Error`): ví dụ `AppError`, mã HTTP/status business, `isOperational`.
+- **Global error middleware** Express: bắt mọi lỗi, log, map sang response thống nhất. Phân biệt lỗi validation, lỗi 404, lỗi không xác định.
+
+## Logging
+
+- Dùng **Winston** hoặc **Pino** (chọn một và nhất quán trong project).
+- Log level phù hợp môi trường; structured logging (object metadata) cho request id, user id, route.
+
+## Tài liệu API (Swagger)
+
+- Mọi route có **JSDoc/OpenAPI** (swagger-jsdoc hoặc tương đương): mô tả, tags, parameters, request body schema, responses (200, 4xx, 5xx).
+
+## Quy trình chất lượng
+
+- **Không** commit code chưa qua **review** và **test cơ bản** (ít nhất happy path / case quan trọng).
+- PR/commit message rõ ràng; diff gọn, đúng phạm vi task.
+
+## Checklist nhanh khi thêm endpoint
+
+1. Schema Zod cho input.
+2. Controller mỏng → service xử lý logic → repository truy cập DB.
+3. Response đúng format `{ success, data?, message?, error? }`.
+4. Custom error + middleware xử lý.
+5. Log lỗi/hành vi quan trọng.
+6. JSDoc Swagger cho route.
