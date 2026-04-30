@@ -2,9 +2,12 @@ import type { FilterQuery } from 'mongoose';
 
 import { BrandModel, type BrandDocument } from '../models/Brand.model';
 
-export async function createBrand(
-  input: Partial<BrandDocument> & { name: string }
-): Promise<BrandDocument> {
+export async function createBrand(input: {
+  name: string;
+  slug?: string;
+  description?: string;
+  isActive?: boolean;
+}): Promise<BrandDocument> {
   const docs = await BrandModel.create([input]);
   return docs[0]!;
 }

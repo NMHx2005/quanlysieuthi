@@ -1,4 +1,4 @@
 /**
  * PayOS integration (@payos/node) — payment creation, webhooks.
  */
-export {};
+export * from './payos.client';

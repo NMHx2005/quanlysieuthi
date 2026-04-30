@@ -7,6 +7,7 @@ import swaggerUi from 'swagger-ui-express';
 
 import { env } from './config/env';
 import { swaggerSpec } from './config/swagger';
+import { handlePayosWebhook } from './controllers/payosWebhook.controller';
 import { errorHandler } from './middlewares/errorHandler';
 import { notFoundHandler } from './middlewares/notFoundHandler';
 import { requestIdMiddleware } from './middlewares/requestId';
@@ -25,9 +26,14 @@ export function createApp(): express.Application {
     })
   );
   app.use(compression());
+  app.use(requestIdMiddleware);
+  app.post(
+    `${env.API_PREFIX}/webhooks/payos`,
+    express.raw({ type: 'application/json', limit: '1mb' }),
+    handlePayosWebhook
+  );
   app.use(express.json({ limit: '10mb' }));
   app.use(express.urlencoded({ extended: true, limit: '10mb' }));
-  app.use(requestIdMiddleware);
 
   app.use(
     rateLimit({

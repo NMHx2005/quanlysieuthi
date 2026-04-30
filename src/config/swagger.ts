@@ -19,6 +19,16 @@ const options: swaggerJSDoc.Options = {
       { name: 'Categories', description: 'Category tree and CRUD' },
       { name: 'Suppliers', description: 'Suppliers / vendors' },
       { name: 'Products', description: 'Catalog products (list price)' },
+      { name: 'Locations', description: 'Stores / warehouses' },
+      { name: 'Inventory', description: 'Stock levels and movements' },
+      { name: 'Customers', description: 'Customer profiles and loyalty link' },
+      { name: 'Loyalty', description: 'Points balance, ledger, redeem' },
+      { name: 'MembershipTiers', description: 'Membership tier rules' },
+      { name: 'Promotions', description: 'Discount rules (product/category)' },
+      { name: 'Orders', description: 'Sales orders and checkout' },
+      { name: 'Payments', description: 'PayOS transactions and reconciliation' },
+      { name: 'AI', description: 'Customer advisor (LLM + catalog context)' },
+      { name: 'Webhooks', description: 'PayOS payment notifications (signature-verified)' },
     ],
     components: {
       securitySchemes: {

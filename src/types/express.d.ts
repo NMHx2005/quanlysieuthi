@@ -4,6 +4,8 @@ declare global {
   namespace Express {
     interface Request {
       requestId?: string;
+      /** From `Idempotency-Key` header when `attachIdempotencyKey` middleware is used. */
+      idempotencyKey?: string;
       user?: {
         id: string;
         email: string;

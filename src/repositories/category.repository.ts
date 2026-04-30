@@ -64,25 +64,30 @@ export async function countActiveChildren(parentId: string): Promise<number> {
 export async function listCategories(filters: {
   skip: number;
   limit: number;
-  q?: string;
   isActive?: boolean;
   searchRegex?: RegExp;
   parentId?: string | null;
 }): Promise<{ items: CategoryDocument[]; total: number }> {
-  const filter: FilterQuery<CategoryDocument> = { deletedAt: null };
+  const parts: FilterQuery<CategoryDocument>[] = [{ deletedAt: null }];
   if (filters.isActive !== undefined) {
-    filter.isActive = filters.isActive;
+    parts.push({ isActive: filters.isActive });
   }
   if (filters.parentId !== undefined) {
     if (filters.parentId === null) {
-      filter.$or = [{ parentId: null }, { parentId: { $exists: false } }];
+      parts.push({
+        $or: [{ parentId: null }, { parentId: { $exists: false } }],
+      });
     } else {
-      filter.parentId = filters.parentId;
+      parts.push({ parentId: filters.parentId });
     }
   }
   if (filters.searchRegex) {
-    filter.$or = [{ name: filters.searchRegex }, { slug: filters.searchRegex }];
+    parts.push({
+      $or: [{ name: filters.searchRegex }, { slug: filters.searchRegex }],
+    });
   }
+  const filter: FilterQuery<CategoryDocument> =
+    parts.length === 1 ? parts[0]! : { $and: parts };
   const [items, total] = await Promise.all([
     CategoryModel.find(filter)
       .sort({ sortOrder: 1, name: 1 })

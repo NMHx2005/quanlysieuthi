@@ -114,6 +114,14 @@ export async function login(
     throw new AppError(401, 'Invalid email or password');
   }
   const hash = user.passwordHash as string;
+  if (!hash) {
+    logger.warn('login_failed', {
+      email,
+      reason: 'missing_password_hash',
+      ...meta,
+    });
+    throw new AppError(401, 'Invalid email or password');
+  }
   if (!compareSecret(password, hash)) {
     logger.warn('login_failed', {
       email,

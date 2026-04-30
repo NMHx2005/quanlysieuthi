@@ -50,7 +50,19 @@ RESTful backend for the supermarket management system (Express.js + TypeScript +
 | `npm run build` | Compile TypeScript to `dist/`        |
 | `npm start`     | Run `node dist/server.js`            |
 | `npm test`      | Jest tests                           |
+| `npm run seed`  | Insert sample catalog data if `SEED_ENABLED=true` (dev) |
+| `npm run seed:demo` | Full demo data (users, catalog, stock, orders) if `SEED_DEMO=true` — see [scripts/README-seed.md](scripts/README-seed.md) |
+| `npm run export:openapi` | Write `docs/openapi.json` from Swagger JSDoc |
+
+## Demo data & API test catalog
+
+- **Full seed:** set `SEED_DEMO=true` and run `npm run seed:demo` (see [scripts/README-seed.md](scripts/README-seed.md) for accounts and `DEMO_SEED_PASSWORD`).
+- **Route list for Postman/Insomnia:** [docs/api-test-catalog.json](docs/api-test-catalog.json) (paths relative to `API_PREFIX`, default `/api/v1`).
 
 ## API prefix
 
 Default base path: **`/api/v1`** (see `API_PREFIX` in `.env`).
+
+## Phase 3 inventory (optional note)
+
+Inventory endpoints live under `/api/v1/locations` and `/api/v1/inventory` (stock, movements, low-stock). A **BullMQ** placeholder for scheduled low-stock checks is in `src/jobs/index.ts`; enable Redis and implement a real worker when you add notifications.

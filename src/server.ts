@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 
 import { createApp } from './app';
 import { env } from './config/env';
+import { startPayosLoyaltyWorkerIfEnabled } from './jobs/payosLoyalty.job';
 import { logger } from './utils/logger';
 
 async function bootstrap(): Promise<void> {
@@ -12,6 +13,8 @@ async function bootstrap(): Promise<void> {
     logger.error('MongoDB connection failed', { err });
     process.exit(1);
   }
+
+  startPayosLoyaltyWorkerIfEnabled();
 
   const app = createApp();
   const server = app.listen(env.PORT, () => {

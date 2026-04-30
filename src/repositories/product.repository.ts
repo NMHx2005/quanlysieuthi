@@ -1,4 +1,5 @@
 import type { FilterQuery } from 'mongoose';
+import mongoose from 'mongoose';
 
 import { ProductModel, type ProductDocument } from '../models/Product.model';
 
@@ -38,6 +39,20 @@ export async function findProductById(id: string): Promise<ProductDocument | nul
   return ProductModel.findOne({ _id: id, deletedAt: null }).exec();
 }
 
+export async function findProductsByIds(
+  ids: string[]
+): Promise<ProductDocument[]> {
+  if (ids.length === 0) {
+    return [];
+  }
+  const oids = ids.map((id) => new mongoose.Types.ObjectId(id));
+  return ProductModel.find({
+    _id: { $in: oids },
+    deletedAt: null,
+    isActive: true,
+  }).exec();
+}
+
 export async function updateProductById(
   id: string,
   patch: Record<string, unknown>
@@ -73,35 +88,40 @@ export type ProductListFilters = {
 export async function listProducts(
   filters: ProductListFilters
 ): Promise<{ items: ProductDocument[]; total: number }> {
-  const filter: FilterQuery<ProductDocument> = { deletedAt: null };
+  const parts: FilterQuery<ProductDocument>[] = [{ deletedAt: null }];
   if (filters.isActive !== undefined) {
-    filter.isActive = filters.isActive;
+    parts.push({ isActive: filters.isActive });
   }
   if (filters.categoryId) {
-    filter.categoryId = filters.categoryId;
+    parts.push({ categoryId: filters.categoryId });
   }
   if (filters.brandId) {
-    filter.brandId = filters.brandId;
+    parts.push({ brandId: filters.brandId });
   }
   if (filters.supplierId) {
-    filter.supplierId = filters.supplierId;
+    parts.push({ supplierId: filters.supplierId });
   }
   if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
-    filter.listPrice = {};
+    const range: Record<string, number> = {};
     if (filters.minPrice !== undefined) {
-      (filter.listPrice as Record<string, number>).$gte = filters.minPrice;
+      range.$gte = filters.minPrice;
     }
     if (filters.maxPrice !== undefined) {
-      (filter.listPrice as Record<string, number>).$lte = filters.maxPrice;
+      range.$lte = filters.maxPrice;
     }
+    parts.push({ listPrice: range });
   }
   if (filters.searchRegex) {
-    filter.$or = [
-      { name: filters.searchRegex },
-      { sku: filters.searchRegex },
-      { barcode: filters.searchRegex },
-    ];
+    parts.push({
+      $or: [
+        { name: filters.searchRegex },
+        { sku: filters.searchRegex },
+        { barcode: filters.searchRegex },
+      ],
+    });
   }
+  const filter: FilterQuery<ProductDocument> =
+    parts.length === 1 ? parts[0]! : { $and: parts };
   const [items, total] = await Promise.all([
     ProductModel.find(filter)
       .sort({ createdAt: -1 })

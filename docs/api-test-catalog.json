@@ -1,0 +1,553 @@
+{
+  "meta": {
+    "version": "1.0.0",
+    "description": "Hand-maintained list of HTTP routes for manual testing (Postman, Insomnia, Thunder Client, curl). Paths are relative to apiPrefix unless noted.",
+    "baseUrl": "http://localhost:3000",
+    "apiPrefix": "/api/v1"
+  },
+  "variables": {
+    "accessToken": "<paste from POST /auth/login>",
+    "refreshToken": "<paste from login/register>",
+    "orderId": "<ObjectId>",
+    "customerId": "<ObjectId>",
+    "productId": "<ObjectId>",
+    "locationId": "<ObjectId>"
+  },
+  "seedDefaults": {
+    "fromScript": "SEED_DEMO=true npm run seed:demo",
+    "passwordEnv": "DEMO_SEED_PASSWORD (default: DemoPass123!)",
+    "users": {
+      "admin": "demo.admin@demo.local",
+      "manager": "demo.manager@demo.local",
+      "staff": "demo.staff@demo.local",
+      "cashier": "demo.cashier@demo.local"
+    },
+    "customerPhones": ["0900DEMO001", "0900DEMO002"],
+    "locationCode": "DEMO-LOC-STORE-A",
+    "productSkuPrefix": "DEMO-SKU-"
+  },
+  "authHeader": "Authorization: Bearer {{accessToken}}",
+  "endpoints": [
+    {
+      "name": "Health",
+      "method": "GET",
+      "path": "/health",
+      "auth": "none",
+      "note": "No auth. Returns uptime and mongoose readyState."
+    },
+    {
+      "name": "Error envelope (test only)",
+      "method": "GET",
+      "path": "/__error-envelope",
+      "auth": "none",
+      "note": "Only when NODE_ENV=test. Validates global error JSON shape."
+    },
+    {
+      "name": "PayOS webhook",
+      "method": "POST",
+      "path": "/webhooks/payos",
+      "auth": "none",
+      "contentType": "application/json",
+      "bodyEncoding": "raw",
+      "note": "Public; secured by PayOS signature in body. Use raw JSON buffer in production. Example body is WebhookType envelope: { code, desc, success, data, signature }."
+    },
+    {
+      "name": "Register (customer)",
+      "method": "POST",
+      "path": "/auth/register",
+      "auth": "none",
+      "exampleRequest": { "email": "buyer@example.com", "password": "Password123!" }
+    },
+    {
+      "name": "Login",
+      "method": "POST",
+      "path": "/auth/login",
+      "auth": "none",
+      "exampleRequest": { "email": "demo.admin@demo.local", "password": "DemoPass123!" }
+    },
+    {
+      "name": "Refresh token",
+      "method": "POST",
+      "path": "/auth/refresh",
+      "auth": "none",
+      "exampleRequest": { "refreshToken": "{{refreshToken}}" }
+    },
+    {
+      "name": "Logout",
+      "method": "POST",
+      "path": "/auth/logout",
+      "auth": "bearer"
+    },
+    {
+      "name": "Change password",
+      "method": "PATCH",
+      "path": "/auth/password",
+      "auth": "bearer",
+      "exampleRequest": { "currentPassword": "DemoPass123!", "newPassword": "NewPassword123!" }
+    },
+    {
+      "name": "Current user profile",
+      "method": "GET",
+      "path": "/users/me",
+      "auth": "bearer"
+    },
+    {
+      "name": "Update my profile",
+      "method": "PATCH",
+      "path": "/users/me",
+      "auth": "bearer",
+      "exampleRequest": { "firstName": "Demo" }
+    },
+    {
+      "name": "Admin report (Admin only)",
+      "method": "GET",
+      "path": "/users/admin/report",
+      "auth": "bearer"
+    },
+    {
+      "name": "List users",
+      "method": "GET",
+      "path": "/users",
+      "auth": "bearer",
+      "query": { "page": 1, "limit": 20 }
+    },
+    {
+      "name": "Create internal user",
+      "method": "POST",
+      "path": "/users",
+      "auth": "bearer",
+      "exampleRequest": {
+        "email": "new.staff@store.local",
+        "password": "Password123!",
+        "role": "Staff",
+        "firstName": "New",
+        "lastName": "Staff"
+      }
+    },
+    {
+      "name": "Update user (admin)",
+      "method": "PATCH",
+      "path": "/users/:userId",
+      "auth": "bearer",
+      "exampleRequest": { "isActive": true, "firstName": "Updated" }
+    },
+    {
+      "name": "List brands",
+      "method": "GET",
+      "path": "/brands",
+      "auth": "bearer",
+      "query": { "page": 1, "limit": 20 }
+    },
+    {
+      "name": "Get brand",
+      "method": "GET",
+      "path": "/brands/:brandId",
+      "auth": "bearer"
+    },
+    {
+      "name": "Create brand",
+      "method": "POST",
+      "path": "/brands",
+      "auth": "bearer",
+      "exampleRequest": { "name": "Test Brand", "slug": "test-brand" }
+    },
+    {
+      "name": "Update brand",
+      "method": "PATCH",
+      "path": "/brands/:brandId",
+      "auth": "bearer",
+      "exampleRequest": { "name": "Renamed Brand" }
+    },
+    {
+      "name": "Delete brand",
+      "method": "DELETE",
+      "path": "/brands/:brandId",
+      "auth": "bearer"
+    },
+    {
+      "name": "Category tree",
+      "method": "GET",
+      "path": "/categories/tree",
+      "auth": "bearer"
+    },
+    {
+      "name": "List categories",
+      "method": "GET",
+      "path": "/categories",
+      "auth": "bearer",
+      "query": { "page": 1, "limit": 50 }
+    },
+    {
+      "name": "Get category",
+      "method": "GET",
+      "path": "/categories/:categoryId",
+      "auth": "bearer"
+    },
+    {
+      "name": "Create category",
+      "method": "POST",
+      "path": "/categories",
+      "auth": "bearer",
+      "exampleRequest": { "name": "Cat", "slug": "cat-x", "sortOrder": 0 }
+    },
+    {
+      "name": "Update category",
+      "method": "PATCH",
+      "path": "/categories/:categoryId",
+      "auth": "bearer",
+      "exampleRequest": { "name": "Updated" }
+    },
+    {
+      "name": "Delete category",
+      "method": "DELETE",
+      "path": "/categories/:categoryId",
+      "auth": "bearer"
+    },
+    {
+      "name": "List suppliers",
+      "method": "GET",
+      "path": "/suppliers",
+      "auth": "bearer"
+    },
+    {
+      "name": "Get supplier",
+      "method": "GET",
+      "path": "/suppliers/:supplierId",
+      "auth": "bearer"
+    },
+    {
+      "name": "Create supplier",
+      "method": "POST",
+      "path": "/suppliers",
+      "auth": "bearer",
+      "exampleRequest": { "code": "NCC-99", "name": "ACME", "status": "active" }
+    },
+    {
+      "name": "Update supplier",
+      "method": "PATCH",
+      "path": "/suppliers/:supplierId",
+      "auth": "bearer"
+    },
+    {
+      "name": "Delete supplier",
+      "method": "DELETE",
+      "path": "/suppliers/:supplierId",
+      "auth": "bearer"
+    },
+    {
+      "name": "List products",
+      "method": "GET",
+      "path": "/products",
+      "auth": "bearer",
+      "query": { "page": 1, "limit": 20, "q": "milk" }
+    },
+    {
+      "name": "Get product",
+      "method": "GET",
+      "path": "/products/:productId",
+      "auth": "bearer"
+    },
+    {
+      "name": "Create product",
+      "method": "POST",
+      "path": "/products",
+      "auth": "bearer",
+      "exampleRequest": {
+        "sku": "TEST-001",
+        "name": "Item",
+        "listPrice": 10000,
+        "categoryId": "{{categoryId}}",
+        "brandId": "{{brandId}}",
+        "supplierId": "{{supplierId}}"
+      }
+    },
+    {
+      "name": "Update product",
+      "method": "PATCH",
+      "path": "/products/:productId",
+      "auth": "bearer"
+    },
+    {
+      "name": "Delete product",
+      "method": "DELETE",
+      "path": "/products/:productId",
+      "auth": "bearer"
+    },
+    {
+      "name": "List locations",
+      "method": "GET",
+      "path": "/locations",
+      "auth": "bearer"
+    },
+    {
+      "name": "Get location",
+      "method": "GET",
+      "path": "/locations/:locationId",
+      "auth": "bearer"
+    },
+    {
+      "name": "Create location",
+      "method": "POST",
+      "path": "/locations",
+      "auth": "bearer",
+      "exampleRequest": { "code": "S02", "name": "Store Two" }
+    },
+    {
+      "name": "Update location",
+      "method": "PATCH",
+      "path": "/locations/:locationId",
+      "auth": "bearer"
+    },
+    {
+      "name": "Delete location",
+      "method": "DELETE",
+      "path": "/locations/:locationId",
+      "auth": "bearer"
+    },
+    {
+      "name": "List stock",
+      "method": "GET",
+      "path": "/inventory/stock",
+      "auth": "bearer",
+      "query": { "page": 1, "limit": 20, "productId": "{{productId}}", "locationId": "{{locationId}}" }
+    },
+    {
+      "name": "List movements",
+      "method": "GET",
+      "path": "/inventory/movements",
+      "auth": "bearer",
+      "query": { "page": 1, "limit": 20 }
+    },
+    {
+      "name": "Apply movement",
+      "method": "POST",
+      "path": "/inventory/movements",
+      "auth": "bearer",
+      "exampleRequest": {
+        "movementType": "receipt",
+        "productId": "{{productId}}",
+        "locationId": "{{locationId}}",
+        "quantity": 50,
+        "clientReferenceId": "manual-receipt-1"
+      }
+    },
+    {
+      "name": "Low stock report",
+      "method": "GET",
+      "path": "/inventory/low-stock",
+      "auth": "bearer",
+      "query": { "page": 1, "limit": 20 }
+    },
+    {
+      "name": "List customers",
+      "method": "GET",
+      "path": "/customers",
+      "auth": "bearer"
+    },
+    {
+      "name": "Create customer",
+      "method": "POST",
+      "path": "/customers",
+      "auth": "bearer",
+      "exampleRequest": { "phone": "0912345678", "firstName": "A", "lastName": "B" }
+    },
+    {
+      "name": "My customer (Customer role)",
+      "method": "GET",
+      "path": "/customers/me",
+      "auth": "bearer"
+    },
+    {
+      "name": "Get customer",
+      "method": "GET",
+      "path": "/customers/:customerId",
+      "auth": "bearer"
+    },
+    {
+      "name": "Update customer",
+      "method": "PATCH",
+      "path": "/customers/:customerId",
+      "auth": "bearer"
+    },
+    {
+      "name": "Delete customer",
+      "method": "DELETE",
+      "path": "/customers/:customerId",
+      "auth": "bearer"
+    },
+    {
+      "name": "Loyalty summary",
+      "method": "GET",
+      "path": "/customers/:customerId/loyalty",
+      "auth": "bearer"
+    },
+    {
+      "name": "Loyalty ledger",
+      "method": "GET",
+      "path": "/customers/:customerId/loyalty/ledger",
+      "auth": "bearer",
+      "query": { "page": 1, "limit": 20 }
+    },
+    {
+      "name": "Redeem points",
+      "method": "POST",
+      "path": "/customers/:customerId/loyalty/redeem",
+      "auth": "bearer",
+      "exampleRequest": { "points": 100, "note": "Redeem" }
+    },
+    {
+      "name": "Earn points (manual)",
+      "method": "POST",
+      "path": "/customers/:customerId/loyalty/earn",
+      "auth": "bearer",
+      "exampleRequest": {
+        "amountVnd": 50000,
+        "clientReferenceId": "manual-earn-1",
+        "note": "Bonus"
+      }
+    },
+    {
+      "name": "Adjust points",
+      "method": "POST",
+      "path": "/customers/:customerId/loyalty/adjust",
+      "auth": "bearer",
+      "exampleRequest": { "deltaPoints": 10, "note": "Correction" }
+    },
+    {
+      "name": "List membership tiers",
+      "method": "GET",
+      "path": "/membership-tiers",
+      "auth": "bearer"
+    },
+    {
+      "name": "Create tier",
+      "method": "POST",
+      "path": "/membership-tiers",
+      "auth": "bearer"
+    },
+    {
+      "name": "Update tier",
+      "method": "PATCH",
+      "path": "/membership-tiers/:tierId",
+      "auth": "bearer"
+    },
+    {
+      "name": "List promotions",
+      "method": "GET",
+      "path": "/promotions",
+      "auth": "bearer"
+    },
+    {
+      "name": "Get promotion",
+      "method": "GET",
+      "path": "/promotions/:promotionId",
+      "auth": "bearer"
+    },
+    {
+      "name": "Create promotion",
+      "method": "POST",
+      "path": "/promotions",
+      "auth": "bearer",
+      "exampleRequest": {
+        "code": "SAVE10",
+        "name": "10% off",
+        "scope": "product",
+        "targetId": "{{productId}}",
+        "percentOff": 10,
+        "priority": 1,
+        "startsAt": "2026-01-01T00:00:00.000Z",
+        "endsAt": "2026-12-31T23:59:59.000Z"
+      }
+    },
+    {
+      "name": "Update promotion",
+      "method": "PATCH",
+      "path": "/promotions/:promotionId",
+      "auth": "bearer"
+    },
+    {
+      "name": "Delete promotion",
+      "method": "DELETE",
+      "path": "/promotions/:promotionId",
+      "auth": "bearer"
+    },
+    {
+      "name": "Preview order (no persist)",
+      "method": "POST",
+      "path": "/orders/preview",
+      "auth": "bearer",
+      "headersOptional": { "Idempotency-Key": "optional" },
+      "exampleRequest": {
+        "locationId": "{{locationId}}",
+        "lines": [{ "productId": "{{productId}}", "quantity": 2 }]
+      }
+    },
+    {
+      "name": "Create order (draft)",
+      "method": "POST",
+      "path": "/orders",
+      "auth": "bearer",
+      "headersOptional": { "Idempotency-Key": "unique-key" },
+      "exampleRequest": {
+        "locationId": "{{locationId}}",
+        "channel": "pos",
+        "lines": [{ "productId": "{{productId}}", "quantity": 1 }]
+      }
+    },
+    {
+      "name": "Get order",
+      "method": "GET",
+      "path": "/orders/:orderId",
+      "auth": "bearer"
+    },
+    {
+      "name": "Checkout order",
+      "method": "POST",
+      "path": "/orders/:orderId/checkout",
+      "auth": "bearer",
+      "headersOptional": { "Idempotency-Key": "checkout-key" },
+      "exampleRequest": { "checkoutIdempotencyKey": "optional-in-body" }
+    },
+    {
+      "name": "Mark order paid (POS / manual)",
+      "method": "POST",
+      "path": "/orders/:orderId/mark-paid",
+      "auth": "bearer"
+    },
+    {
+      "name": "Create PayOS payment link",
+      "method": "POST",
+      "path": "/orders/:orderId/payments",
+      "auth": "bearer",
+      "note": "Requires online order in confirmed state and PayOS env configured."
+    },
+    {
+      "name": "AI advisor chat",
+      "method": "POST",
+      "path": "/ai/chat",
+      "auth": "bearer",
+      "note": "Cấu hình server: đặt GROQ_API_KEY (lấy tại https://console.groq.com) trong .env; restart API. Không cần gửi key từ client. Quyền: token phải là user có role Customer hoặc nội bộ (ai:advisor_use). Server tự lấy danh sách sản phẩm active từ DB; contextQuery (optional) thu hẹp tìm theo tên/sku. Body: messages[] (user/assistant, stateless). Rate limit riêng 30/15m mặc định. Lỗi 503: chưa cấu hình GROQ_API_KEY.",
+      "exampleRequest": {
+        "messages": [
+          { "role": "user", "content": "Gợi ý món ăn nhẹ trong danh mục demo" },
+          { "role": "assistant", "content": "Bạn có thể tham khảo các mã có chữ Demo trong tên từ catalog." },
+          { "role": "user", "content": "Có sản phẩm dưới 20000đ không?" }
+        ],
+        "contextQuery": "Demo"
+      }
+    },
+    {
+      "name": "List payment transactions",
+      "method": "GET",
+      "path": "/payments/transactions",
+      "auth": "bearer",
+      "query": {
+        "page": 1,
+        "limit": 20,
+        "orderNumber": "",
+        "payosReference": "",
+        "mappedStatus": "paid"
+      }
+    }
+  ]
+}

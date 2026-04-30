@@ -45,6 +45,8 @@ export type PublicProduct = {
   supplierId?: string;
   isActive: boolean;
   imageUrls: string[];
+  /** Default low-stock threshold (optional); used when Stock.reorderPoint is unset. */
+  defaultReorderPoint?: number | null;
   createdAt: string;
   updatedAt: string;
 };

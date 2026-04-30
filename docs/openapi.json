@@ -1,0 +1,478 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Supermarket Management API",
+    "version": "1.0.0",
+    "description": "RESTful API for supermarket operations. See PROJECT_SPEC.md."
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "API v1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "System",
+      "description": "Health and utilities"
+    },
+    {
+      "name": "Auth",
+      "description": "Registration, login, tokens"
+    },
+    {
+      "name": "Users",
+      "description": "Profiles and admin user management"
+    },
+    {
+      "name": "Brands",
+      "description": "Product brands"
+    },
+    {
+      "name": "Categories",
+      "description": "Category tree and CRUD"
+    },
+    {
+      "name": "Suppliers",
+      "description": "Suppliers / vendors"
+    },
+    {
+      "name": "Products",
+      "description": "Catalog products (list price)"
+    },
+    {
+      "name": "Locations",
+      "description": "Stores / warehouses"
+    },
+    {
+      "name": "Inventory",
+      "description": "Stock levels and movements"
+    },
+    {
+      "name": "Customers",
+      "description": "Customer profiles and loyalty link"
+    },
+    {
+      "name": "Loyalty",
+      "description": "Points balance, ledger, redeem"
+    },
+    {
+      "name": "MembershipTiers",
+      "description": "Membership tier rules"
+    },
+    {
+      "name": "Promotions",
+      "description": "Discount rules (product/category)"
+    },
+    {
+      "name": "Orders",
+      "description": "Sales orders and checkout"
+    },
+    {
+      "name": "Payments",
+      "description": "PayOS transactions and reconciliation"
+    },
+    {
+      "name": "AI",
+      "description": "Customer advisor (LLM + catalog context)"
+    },
+    {
+      "name": "Webhooks",
+      "description": "PayOS payment notifications (signature-verified)"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT access token from POST /auth/login or /auth/register"
+      }
+    }
+  },
+  "paths": {
+    "/ai/chat": {
+      "post": {
+        "summary": "AI customer advisor chat",
+        "description": "Stateless chat; server injects active product catalog (optional contextQuery). Requires Groq API key on server.",
+        "tags": [
+          "AI"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "messages"
+                ],
+                "properties": {
+                  "messages": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "role",
+                        "content"
+                      ],
+                      "properties": {
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "user",
+                            "assistant"
+                          ]
+                        },
+                        "content": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "contextQuery": {
+                    "type": "string",
+                    "description": "Optional search phrase to narrow catalog snapshot"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Assistant reply"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Missing ai:advisor_use permission"
+          },
+          "429": {
+            "description": "AI rate limit (provider or local limiter)"
+          },
+          "502": {
+            "description": "Provider error"
+          },
+          "503": {
+            "description": "AI not configured (missing GROQ_API_KEY)"
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Register a customer account",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "firstName": {
+                    "type": "string"
+                  },
+                  "lastName": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Registered with tokens"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Login"
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Rotate refresh token"
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Invalidate refresh token",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/auth/password": {
+      "patch": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Change password (invalidates refresh sessions)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/webhooks/payos": {
+      "post": {
+        "summary": "PayOS payment webhook (use raw JSON body; verified via checksum)",
+        "tags": [
+          "Webhooks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PayOS WebhookType envelope (code, data, signature)"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Processed or duplicate (idempotent)"
+          },
+          "401": {
+            "description": "Invalid signature"
+          },
+          "503": {
+            "description": "PayOS not configured on server"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health check",
+        "tags": [
+          "System"
+        ],
+        "responses": {
+          "200": {
+            "description": "Service is running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string"
+                        },
+                        "uptime": {
+                          "type": "number"
+                        },
+                        "db": {
+                          "type": "integer",
+                          "description": "Mongoose readyState (0=disconnected ... 1=connected)"
+                        }
+                      }
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/inventory/stock": {
+      "get": {
+        "summary": "List stock rows",
+        "tags": [
+          "Inventory"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/locations": {
+      "get": {
+        "summary": "List locations",
+        "tags": [
+          "Locations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/orders/{orderId}/payments": {
+      "post": {
+        "summary": "Create PayOS payment link (QR / checkout URL)",
+        "tags": [
+          "Orders"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orderId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payment link created"
+          },
+          "409": {
+            "description": "Order not eligible (not online / not confirmed)"
+          }
+        }
+      }
+    },
+    "/payments/transactions": {
+      "get": {
+        "summary": "List PayOS payment webhook transactions (audit / reconcile)",
+        "tags": [
+          "Payments"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "orderNumber",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "payosReference",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mappedStatus",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "paid",
+                "failed",
+                "ignored"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated transactions"
+          }
+        }
+      }
+    },
+    "/users/me": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Current user profile",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/users/admin/report": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Admin-only report (RBAC)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  }
+}

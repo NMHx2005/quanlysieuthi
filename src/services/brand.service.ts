@@ -1,5 +1,6 @@
 import { AppError } from '../middlewares/errorHandler';
 import * as brandRepo from '../repositories/brand.repository';
+import * as productRepo from '../repositories/product.repository';
 import type { BrandDocument } from '../models/Brand.model';
 import type { PublicBrand } from '../types/catalog';
 import { isMongoDuplicateKeyError } from '../utils/mongoErrors';
@@ -75,6 +76,13 @@ export async function updateBrand(
 }
 
 export async function deleteBrand(id: string): Promise<void> {
+  const linked = await productRepo.countActiveProductsByBrand(id);
+  if (linked > 0) {
+    throw new AppError(
+      409,
+      'Cannot delete brand that still has products. Reassign products first.'
+    );
+  }
   const doc = await brandRepo.softDeleteBrand(id);
   if (!doc) {
     throw new AppError(404, 'Brand not found');

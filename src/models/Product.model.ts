@@ -27,6 +27,8 @@ const productSchema = new Schema(
     },
     isActive: { type: Boolean, default: true },
     imageUrls: { type: [String], default: [] },
+    /** Default reorder / low-stock threshold (units); copied to Stock.reorderPoint on first receipt if Stock has none. */
+    defaultReorderPoint: { type: Number, min: 0, default: null },
     deletedAt: { type: Date, default: null },
   },
   { timestamps: true }

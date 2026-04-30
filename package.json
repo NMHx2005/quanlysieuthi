@@ -11,7 +11,11 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "test": "jest",
-    "test:watch": "jest --watch"
+    "test:watch": "jest --watch",
+    "seed": "tsx scripts/seed-master-data.ts",
+    "seed:demo": "tsx scripts/seed-full-demo.ts",
+    "export:openapi": "tsx scripts/export-openapi.ts",
+    "export:postman": "tsx scripts/export-postman.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.39.0",

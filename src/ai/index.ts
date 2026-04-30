@@ -1,4 +1,4 @@
 /**
- * AI Customer Advisor — OpenAI / Anthropic + LangChain entrypoints.
+ * AI Customer Advisor — Groq (OpenAI-compatible) + catalog context.
  */
-export {};
+export * from './providers';
