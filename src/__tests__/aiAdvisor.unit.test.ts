@@ -4,6 +4,15 @@ import type { LlmProvider } from '../ai/providers/types';
 
 jest.mock('../repositories/product.repository');
 
+jest.mock('../ai/providers', () => {
+  const actual = jest.requireActual<typeof import('../ai/providers')>('../ai/providers');
+  return {
+    ...actual,
+    /** Avoid picking up GROQ_API_KEY from developer .env during unit tests. */
+    isGroqAiConfigured: jest.fn(() => false),
+  };
+});
+
 const mockListProducts = productRepo.listProducts as jest.MockedFunction<
   typeof productRepo.listProducts
 >;

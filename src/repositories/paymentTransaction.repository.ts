@@ -52,7 +52,7 @@ export async function listPaymentTransactions(
   }
 
   if (filters.orderNumber?.trim()) {
-    const { OrderModel } = await import('../models/Order.model');
+    const { OrderModel } = await import('../models/Order.model.js');
     const ord = await OrderModel.findOne({
       orderNumber: filters.orderNumber.trim(),
     })

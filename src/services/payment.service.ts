@@ -264,7 +264,7 @@ export async function processPayosWebhookJsonBody(
   }
 
   if (env.PAYOS_LOYALTY_ASYNC) {
-    const { enqueuePayosMarkPaidJob } = await import('../jobs/payosLoyalty.job');
+    const { enqueuePayosMarkPaidJob } = await import('../jobs/payosLoyalty.job.js');
     await enqueuePayosMarkPaidJob({
       orderId,
       reference,
